@@ -22,7 +22,7 @@
       position: relative;
     }
 
-    /* 左のリング枠（now.png）＋当選番号（少し右へ移動） */
+    /* 左のリング枠（now.png）＋当選番号 */
     .number-area {
       position: absolute;
       top: 50%;
@@ -51,7 +51,7 @@
     }
     .rolling { color: #f97316; }
 
-    /* 右上の豆知識枠（mame.png）：縮尺固定＋下の履歴と被らない上限 */
+    /* 右上の豆知識枠（mame.png）：縮尺固定 */
     .trivia-area {
       position: absolute;
       top: 2.5%;
@@ -87,13 +87,13 @@
       display: none;
     }
 
-    /* 右下の履歴（latest.png）＋矢印ライン（全体的に拡大） */
+    /* 右下の履歴（latest.png）＋矢印ライン（左→右・拡大） */
     .history-area {
       position: absolute;
       bottom: 3%;
       right: 3.5%;
       width: fit-content;
-      max-width: 56%;
+      max-width: 58%;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -101,18 +101,19 @@
     }
     .recent-list {
       display: flex;
+      flex-direction: row;
       justify-content: flex-start;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
     .recent-chip {
-      width: clamp(72px, 8.2vw, 124px);
+      width: clamp(96px, 9.2vw, 150px);
       aspect-ratio: 1 / 1;
       background: url("./latest.png") center / contain no-repeat;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(2rem, 3.3vw, 3.6rem);
+      font-size: clamp(2.4rem, 3.9vw, 4.4rem);
       font-weight: 900;
       color: #0b1320;
     }
@@ -120,25 +121,25 @@
       opacity: 0.72;
     }
     .recent-chip.latest {
-      filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.95));
+      filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.95));
     }
     .history-arrow {
       width: 100%;
-      height: 7px;
+      height: 8px;
       background: #0b1320;
       position: relative;
     }
     .history-arrow::after {
       content: "";
       position: absolute;
-      right: -1px;
-      top: -8px;
-      border-left: 18px solid #0b1320;
-      border-top: 11.5px solid transparent;
-      border-bottom: 11.5px solid transparent;
+      right: -2px;
+      top: -9px;
+      border-left: 20px solid #0b1320;
+      border-top: 13px solid transparent;
+      border-bottom: 13px solid transparent;
     }
 
-    /* 運営用コントロール */
+    /* 運営用コントロール（カウント＋リセットのみ） */
     .controls {
       position: fixed;
       top: 10px;
@@ -188,7 +189,7 @@
   </div>
 
   <div class="trivia-area">
-    <div id="triviaText" class="trivia-text show">Spaceキーまたは抽選ボタンでスタート！</div>
+    <div id="triviaText" class="trivia-text show">Spaceキーで抽選スタート！</div>
     <img id="triviaBadge" class="trivia-badge" alt="">
   </div>
 
@@ -199,14 +200,12 @@
 
   <div class="controls">
     <span class="count-pill"><span id="drawnCount">0</span> / 75</span>
-    <button id="drawBtn" onclick="window.drawNumber()">抽選 (Space)</button>
-    <button onclick="window.triggerBingoEffect()">BINGO</button>
     <button onclick="window.resetGame()">リセット</button>
   </div>
 
   <div id="bingoOverlay" class="bingo-overlay" onclick="window.closeBingoEffect()">
     <h1>BINGO!!</h1>
-    <p>クリックで閉じる</p>
+    <p>クリックまたはEnterで閉じる</p>
   </div>
 
   <script type="module">
@@ -318,16 +317,22 @@
       if (e.code === "Space" && !isDrawing) {
         e.preventDefault();
         window.drawNumber();
+      } else if (e.code === "Enter") {
+        e.preventDefault();
+        const overlay = document.getElementById("bingoOverlay");
+        if (overlay.classList.contains("active")) {
+          window.closeBingoEffect();
+        } else {
+          window.triggerBingoEffect();
+        }
       }
     });
 
     window.drawNumber = () => {
       if (drawnNumbers.length >= 75) return alert("すべての数字が出ました！");
       isDrawing = true;
-      const drawBtn = document.getElementById("drawBtn");
       const numEl = document.getElementById("currentNumber");
       const triviaEl = document.getElementById("triviaText");
-      drawBtn.disabled = true;
       triviaEl.classList.remove("show");
       numEl.classList.add("rolling");
 
@@ -349,7 +354,6 @@
           triviaEl.classList.add("show");
           drawnNumbers = nextDrawn;
           updateDisplay();
-          drawBtn.disabled = false;
           isDrawing = false;
         }
       }, 60);
@@ -377,6 +381,7 @@
 
       const recentListEl = document.getElementById("recentList");
       recentListEl.innerHTML = "";
+      // 古い→新しいの順で左から右へ並べる（右端が最新）
       const slots = drawnNumbers.slice(-5);
       for (let i = 0; i < 5; i++) {
         const chip = document.createElement("div");
@@ -410,7 +415,7 @@
     window.resetGame = () => {
       if (!confirm("これまでの履歴をすべてリセットしますか？")) return;
       set(bingoRef, { drawn: [], latest: null });
-      document.getElementById("triviaText").textContent = "Spaceキーまたは抽選ボタンでスタート！";
+      document.getElementById("triviaText").textContent = "Spaceキーで抽選スタート！";
       document.getElementById("triviaBadge").style.display = "none";
     };
   </script>
