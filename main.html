@@ -51,14 +51,14 @@
     }
     .rolling { color: #f97316; }
 
-    /* 右上の豆知識枠（mame.png）：最初から表示 */
+    /* 右上の豆知識枠（mame.png）：上下中央寄せ */
     .trivia-area {
       position: absolute;
-      top: 1.5%;
-      right: 1.5%;
-      width: 47vw;
+      top: 5.5%;
+      right: 2.5%;
+      width: 46vw;
       aspect-ratio: 44 / 67;
-      max-height: 61vh;
+      max-height: 56.5vh;
       flex-shrink: 0;
       background: url("./mame.png") center / 100% 100% no-repeat;
       padding: 20% 7% 7%;
@@ -88,12 +88,12 @@
       display: none;
     }
 
-    /* 右下の履歴（latest.png）＋矢印ライン：最初は非表示、抽選中は数字を隠す */
+    /* 右下の履歴（latest.png）＋矢印ライン：出た分だけ左から生成・左端最新→右へ流れる */
     .history-area {
       position: absolute;
       bottom: 2%;
-      right: 1.5%;
-      width: 49vw;
+      right: 2.5%;
+      width: 46vw;
       display: none;
       flex-direction: column;
       gap: 10px;
@@ -101,9 +101,6 @@
     }
     .history-area.visible {
       display: flex;
-    }
-    .history-area.hide-numbers .recent-list {
-      visibility: hidden;
     }
     .recent-list {
       display: grid;
@@ -123,9 +120,6 @@
       font-weight: 900;
       color: #0b1320;
       transition: filter 0.25s ease, opacity 0.25s ease;
-    }
-    .recent-chip.empty {
-      opacity: 0.72;
     }
     .recent-chip.latest {
       filter: drop-shadow(0 0 14px rgba(254, 240, 138, 0.98));
@@ -233,7 +227,7 @@
 
   <div class="controls">
     <span class="count-pill"><span id="drawnCount">0</span> / 75</span>
-    <button onclick="window.resetGame()">リセット</button>
+    <button id="resetBtn" type="button" onclick="window.resetGame(this)">リセット</button>
   </div>
 
   <div id="bingoOverlay" class="bingo-overlay" onclick="window.closeBingoEffect()">
@@ -348,9 +342,14 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.code === "Space" && !isDrawing) {
+      if (e.code === "Space") {
         e.preventDefault();
-        window.drawNumber();
+        if (document.activeElement && document.activeElement.tagName === "BUTTON") {
+          document.activeElement.blur();
+        }
+        if (!isDrawing) {
+          window.drawNumber();
+        }
       } else if (e.code === "Enter") {
         e.preventDefault();
         const overlay = document.getElementById("bingoOverlay");
@@ -367,13 +366,9 @@
       isDrawing = true;
       const numEl = document.getElementById("currentNumber");
       const triviaEl = document.getElementById("triviaText");
-      const historyArea = document.getElementById("historyArea");
 
       triviaEl.classList.remove("show");
       numEl.classList.add("rolling");
-      if (drawnNumbers.length > 0) {
-        historyArea.classList.add("hide-numbers");
-      }
 
       const remaining = [];
       for (let i = 1; i <= 75; i++) if (!drawnNumbers.includes(i)) remaining.push(i);
@@ -428,35 +423,26 @@
         drawnNumbers.length > lastAnimatedLength;
       lastAnimatedLength = drawnNumbers.length;
 
+      const recentListEl = document.getElementById("recentList");
+      recentListEl.innerHTML = "";
+
       if (drawnNumbers.length === 0) {
         historyArea.classList.remove("visible");
-        historyArea.classList.remove("hide-numbers");
-        document.getElementById("recentList").innerHTML = "";
         return;
       }
 
       historyArea.classList.add("visible");
-      historyArea.classList.toggle("hide-numbers", isDrawing);
-
-      const recentListEl = document.getElementById("recentList");
-      recentListEl.innerHTML = "";
       const slots = [...drawnNumbers].slice(-5).reverse();
-      for (let i = 0; i < 5; i++) {
+      slots.forEach((num, i) => {
         const chip = document.createElement("div");
-        if (i < slots.length) {
-          const num = slots[i];
-          const isLatest = i === 0;
-          chip.className = isLatest ? "recent-chip latest" : "recent-chip";
-          if (shouldAnimate) {
-            chip.classList.add(isLatest ? "slide-in" : "shift-right");
-          }
-          chip.textContent = num;
-        } else {
-          chip.className = "recent-chip empty";
-          chip.textContent = "";
+        const isLatest = i === 0;
+        chip.className = isLatest ? "recent-chip latest" : "recent-chip";
+        if (shouldAnimate) {
+          chip.classList.add(isLatest ? "slide-in" : "shift-right");
         }
+        chip.textContent = num;
         recentListEl.appendChild(chip);
-      }
+      });
     }
 
     window.triggerBingoEffect = () => {
@@ -473,7 +459,8 @@
       document.getElementById("bingoOverlay").classList.remove("active");
     };
 
-    window.resetGame = () => {
+    window.resetGame = (btn) => {
+      if (btn) btn.blur();
       if (!confirm("これまでの履歴をすべてリセットしますか？")) return;
       lastAnimatedLength = 0;
       set(bingoRef, { drawn: [], latest: null });
