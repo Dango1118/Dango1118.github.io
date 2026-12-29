@@ -26,12 +26,12 @@
     .number-area {
       position: absolute;
       top: 50%;
-      left: 5.5%;
+      left: 3%;
       transform: translateY(-50%);
-      width: 43vw;
-      height: 43vw;
-      max-width: 80vh;
-      max-height: 80vh;
+      width: 42vw;
+      height: 42vw;
+      max-width: 82vh;
+      max-height: 82vh;
       background: url("./now.png") center / contain no-repeat;
       display: flex;
       align-items: center;
@@ -51,14 +51,14 @@
     }
     .rolling { color: #f97316; }
 
-    /* 右上の豆知識枠（mame.png）：縮尺固定 */
+    /* 右上の豆知識枠（mame.png）：縮尺固定＋下の履歴と被らない上限 */
     .trivia-area {
       position: absolute;
-      top: 2.5%;
-      right: 3.5%;
+      top: 2%;
+      right: 2%;
       width: 44vw;
       aspect-ratio: 44 / 67;
-      max-height: 64vh;
+      max-height: 55vh;
       flex-shrink: 0;
       background: url("./mame.png") center / 100% 100% no-repeat;
       padding: 18% 8% 8%;
@@ -87,33 +87,32 @@
       display: none;
     }
 
-    /* 右下の履歴（latest.png）＋矢印ライン（左→右・拡大） */
+    /* 右下の履歴（latest.png）＋矢印ライン：限界まで拡大（右端が最新） */
     .history-area {
       position: absolute;
-      bottom: 3%;
-      right: 3.5%;
-      width: fit-content;
-      max-width: 58%;
+      bottom: 2%;
+      right: 2%;
+      width: 56vw;
       display: flex;
       flex-direction: column;
       gap: 10px;
       z-index: 10;
     }
     .recent-list {
-      display: flex;
-      flex-direction: row;
-      justify-content: flex-start;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      width: 100%;
     }
     .recent-chip {
-      width: clamp(96px, 9.2vw, 150px);
+      width: 100%;
       aspect-ratio: 1 / 1;
       background: url("./latest.png") center / contain no-repeat;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(2.4rem, 3.9vw, 4.4rem);
+      font-size: clamp(2.8rem, 4.6vw, 5.4rem);
       font-weight: 900;
       color: #0b1320;
     }
@@ -121,11 +120,11 @@
       opacity: 0.72;
     }
     .recent-chip.latest {
-      filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.95));
+      filter: drop-shadow(0 0 14px rgba(254, 240, 138, 0.98));
     }
     .history-arrow {
       width: 100%;
-      height: 8px;
+      height: 10px;
       background: #0b1320;
       position: relative;
     }
@@ -133,10 +132,10 @@
       content: "";
       position: absolute;
       right: -2px;
-      top: -9px;
-      border-left: 20px solid #0b1320;
-      border-top: 13px solid transparent;
-      border-bottom: 13px solid transparent;
+      top: -10px;
+      border-left: 24px solid #0b1320;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
     }
 
     /* 運営用コントロール（カウント＋リセットのみ） */
@@ -381,7 +380,7 @@
 
       const recentListEl = document.getElementById("recentList");
       recentListEl.innerHTML = "";
-      // 古い→新しいの順で左から右へ並べる（右端が最新）
+      // 古い → 新しい（右端が最新）で5枠固定
       const slots = drawnNumbers.slice(-5);
       for (let i = 0; i < 5; i++) {
         const chip = document.createElement("div");
