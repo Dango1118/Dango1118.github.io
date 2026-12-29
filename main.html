@@ -22,16 +22,16 @@
       position: relative;
     }
 
-    /* 左のリング枠（now.png）＋当選番号 */
+    /* 左のリング枠（now.png）＋当選番号（少し右へ移動） */
     .number-area {
       position: absolute;
       top: 50%;
-      left: 2.5%;
+      left: 5.5%;
       transform: translateY(-50%);
-      width: 45vw;
-      height: 45vw;
-      max-width: 84vh;
-      max-height: 84vh;
+      width: 43vw;
+      height: 43vw;
+      max-width: 80vh;
+      max-height: 80vh;
       background: url("./now.png") center / contain no-repeat;
       display: flex;
       align-items: center;
@@ -42,7 +42,7 @@
     .current-number {
       width: 100%;
       text-align: center;
-      font-size: clamp(10rem, 23vw, 24rem);
+      font-size: clamp(10rem, 22vw, 23rem);
       font-weight: 900;
       line-height: 0.92;
       letter-spacing: -0.05em;
@@ -54,11 +54,11 @@
     /* 右上の豆知識枠（mame.png）：縮尺固定＋下の履歴と被らない上限 */
     .trivia-area {
       position: absolute;
-      top: 3%;
-      right: 4%;
+      top: 2.5%;
+      right: 3.5%;
       width: 44vw;
       aspect-ratio: 44 / 67;
-      max-height: 70vh;
+      max-height: 64vh;
       flex-shrink: 0;
       background: url("./mame.png") center / 100% 100% no-repeat;
       padding: 18% 8% 8%;
@@ -87,32 +87,32 @@
       display: none;
     }
 
-    /* 右下の履歴（latest.png）＋矢印ライン（詰めて5枠常時表示） */
+    /* 右下の履歴（latest.png）＋矢印ライン（全体的に拡大） */
     .history-area {
       position: absolute;
-      bottom: 3.5%;
-      right: 4%;
+      bottom: 3%;
+      right: 3.5%;
       width: fit-content;
-      max-width: 50%;
+      max-width: 56%;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 10px;
       z-index: 10;
     }
     .recent-list {
       display: flex;
       justify-content: flex-start;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
     }
     .recent-chip {
-      width: clamp(56px, 6.2vw, 92px);
+      width: clamp(72px, 8.2vw, 124px);
       aspect-ratio: 1 / 1;
       background: url("./latest.png") center / contain no-repeat;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(1.5rem, 2.5vw, 2.6rem);
+      font-size: clamp(2rem, 3.3vw, 3.6rem);
       font-weight: 900;
       color: #0b1320;
     }
@@ -120,11 +120,11 @@
       opacity: 0.72;
     }
     .recent-chip.latest {
-      filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.95));
+      filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.95));
     }
     .history-arrow {
       width: 100%;
-      height: 5px;
+      height: 7px;
       background: #0b1320;
       position: relative;
     }
@@ -132,10 +132,10 @@
       content: "";
       position: absolute;
       right: -1px;
-      top: -6px;
-      border-left: 14px solid #0b1320;
-      border-top: 8.5px solid transparent;
-      border-bottom: 8.5px solid transparent;
+      top: -8px;
+      border-left: 18px solid #0b1320;
+      border-top: 11.5px solid transparent;
+      border-bottom: 11.5px solid transparent;
     }
 
     /* 運営用コントロール */
