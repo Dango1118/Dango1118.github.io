@@ -26,32 +26,32 @@
     .number-area {
       position: absolute;
       top: 50%;
-      left: 1.5%;
+      left: 0.5%;
       transform: translateY(-50%);
-      width: 47vw;
-      height: 47vw;
-      max-width: 94vh;
-      max-height: 94vh;
+      width: 49vw;
+      height: 49vw;
+      max-width: 97vh;
+      max-height: 97vh;
       background: url("./now.png") center / contain no-repeat;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4.5%;
+      padding: 2.5%;
       z-index: 4;
     }
     .current-number {
       width: 100%;
       text-align: center;
-      font-size: clamp(12rem, 25vw, 28rem);
+      font-size: clamp(14rem, 29vw, 34rem);
       font-weight: 900;
-      line-height: 0.9;
-      letter-spacing: -0.05em;
+      line-height: 0.86;
+      letter-spacing: -0.07em;
       font-variant-numeric: tabular-nums;
       color: #0b1320;
     }
     .rolling { color: #f97316; }
 
-    /* 右上の豆知識枠（mame.png）：縮尺固定＋下の履歴と被らない上限 */
+    /* 右上の豆知識枠（mame.png）：縮尺固定・中身だけ拡大＆中央寄せ */
     .trivia-area {
       position: absolute;
       top: 2%;
@@ -61,19 +61,19 @@
       max-height: 55vh;
       flex-shrink: 0;
       background: url("./mame.png") center / 100% 100% no-repeat;
-      padding: 18% 8% 8%;
+      padding: 20% 7% 7%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       text-align: left;
       z-index: 5;
     }
     .trivia-text {
       width: 100%;
-      font-size: clamp(1.2rem, 2.05vw, 2.15rem);
-      font-weight: 700;
-      line-height: 1.55;
+      font-size: clamp(2rem, 3.3vw, 3.9rem);
+      font-weight: 800;
+      line-height: 1.38;
       white-space: pre-wrap;
       opacity: 0;
       transform: translateY(8px);
@@ -82,12 +82,13 @@
     .trivia-text.show { opacity: 1; transform: translateY(0); }
     .trivia-badge {
       max-width: 140px;
-      max-height: 140px;
+      max-height: 110px;
+      margin-top: 10px;
       object-fit: contain;
       display: none;
     }
 
-    /* 右下の履歴（latest.png）＋矢印ライン：限界まで拡大 */
+    /* 右下の履歴（latest.png）＋矢印ライン：左端が最新→右へ流れる */
     .history-area {
       position: absolute;
       bottom: 2%;
@@ -115,6 +116,7 @@
       font-size: clamp(2.6rem, 4.3vw, 5.2rem);
       font-weight: 900;
       color: #0b1320;
+      transition: filter 0.25s ease, opacity 0.25s ease;
     }
     .recent-chip.empty {
       opacity: 0.72;
@@ -122,6 +124,32 @@
     .recent-chip.latest {
       filter: drop-shadow(0 0 14px rgba(254, 240, 138, 0.98));
     }
+    .recent-chip.slide-in {
+      animation: slideInFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .recent-chip.shift-right {
+      animation: shiftRightStep 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes slideInFromLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-115%) scale(0.86);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+    @keyframes shiftRightStep {
+      0% {
+        transform: translateX(-95%);
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+
     .history-arrow {
       width: 100%;
       height: 10px;
@@ -305,6 +333,7 @@
 
     let drawnNumbers = [];
     let isDrawing = false;
+    let lastAnimatedLength = null;
 
     onValue(bingoRef, (snapshot) => {
       const data = snapshot.val();
@@ -378,9 +407,14 @@
         triviaEl.classList.add("show");
       }
 
+      const shouldAnimate =
+        lastAnimatedLength !== null &&
+        drawnNumbers.length > lastAnimatedLength;
+      lastAnimatedLength = drawnNumbers.length;
+
       const recentListEl = document.getElementById("recentList");
       recentListEl.innerHTML = "";
-      // 左端が最新、次の数字が出るたびに右へ流れていく（5枠固定）
+      // 左端が最新（i === 0）、次の数字が出るたびに右へ押し出される
       const slots = [...drawnNumbers].slice(-5).reverse();
       for (let i = 0; i < 5; i++) {
         const chip = document.createElement("div");
@@ -388,6 +422,9 @@
           const num = slots[i];
           const isLatest = i === 0;
           chip.className = isLatest ? "recent-chip latest" : "recent-chip";
+          if (shouldAnimate) {
+            chip.classList.add(isLatest ? "slide-in" : "shift-right");
+          }
           chip.textContent = num;
         } else {
           chip.className = "recent-chip empty";
@@ -413,6 +450,7 @@
 
     window.resetGame = () => {
       if (!confirm("これまでの履歴をすべてリセットしますか？")) return;
+      lastAnimatedLength = 0;
       set(bingoRef, { drawn: [], latest: null });
       document.getElementById("triviaText").textContent = "Spaceキーで抽選スタート！";
       document.getElementById("triviaBadge").style.display = "none";
