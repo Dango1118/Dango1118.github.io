@@ -22,29 +22,29 @@
       position: relative;
     }
 
-    /* 左のリング枠（now.png）＋当選番号 */
+    /* 左のリング枠（now.png）＋当選番号：限界ギリギリまで拡大 */
     .number-area {
       position: absolute;
       top: 50%;
-      left: 3%;
+      left: 1.5%;
       transform: translateY(-50%);
-      width: 42vw;
-      height: 42vw;
-      max-width: 82vh;
-      max-height: 82vh;
+      width: 47vw;
+      height: 47vw;
+      max-width: 94vh;
+      max-height: 94vh;
       background: url("./now.png") center / contain no-repeat;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6%;
+      padding: 4.5%;
       z-index: 4;
     }
     .current-number {
       width: 100%;
       text-align: center;
-      font-size: clamp(10rem, 22vw, 23rem);
+      font-size: clamp(12rem, 25vw, 28rem);
       font-weight: 900;
-      line-height: 0.92;
+      line-height: 0.9;
       letter-spacing: -0.05em;
       font-variant-numeric: tabular-nums;
       color: #0b1320;
@@ -87,12 +87,12 @@
       display: none;
     }
 
-    /* 右下の履歴（latest.png）＋矢印ライン：限界まで拡大（右端が最新） */
+    /* 右下の履歴（latest.png）＋矢印ライン：限界まで拡大 */
     .history-area {
       position: absolute;
       bottom: 2%;
       right: 2%;
-      width: 56vw;
+      width: 49vw;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -112,7 +112,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: clamp(2.8rem, 4.6vw, 5.4rem);
+      font-size: clamp(2.6rem, 4.3vw, 5.2rem);
       font-weight: 900;
       color: #0b1320;
     }
@@ -380,13 +380,13 @@
 
       const recentListEl = document.getElementById("recentList");
       recentListEl.innerHTML = "";
-      // 古い → 新しい（右端が最新）で5枠固定
-      const slots = drawnNumbers.slice(-5);
+      // 左端が最新、次の数字が出るたびに右へ流れていく（5枠固定）
+      const slots = [...drawnNumbers].slice(-5).reverse();
       for (let i = 0; i < 5; i++) {
         const chip = document.createElement("div");
         if (i < slots.length) {
           const num = slots[i];
-          const isLatest = i === slots.length - 1;
+          const isLatest = i === 0;
           chip.className = isLatest ? "recent-chip latest" : "recent-chip";
           chip.textContent = num;
         } else {
