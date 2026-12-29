@@ -51,7 +51,7 @@
     }
     .rolling { color: #f97316; }
 
-    /* 右上の豆知識枠（mame.png）：初手は非表示・拡大 */
+    /* 右上の豆知識枠（mame.png）：最初から表示 */
     .trivia-area {
       position: absolute;
       top: 1.5%;
@@ -62,15 +62,12 @@
       flex-shrink: 0;
       background: url("./mame.png") center / 100% 100% no-repeat;
       padding: 20% 7% 7%;
-      display: none;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: left;
       z-index: 5;
-    }
-    .trivia-area.visible {
-      display: flex;
     }
     .trivia-text {
       width: 100%;
@@ -91,16 +88,22 @@
       display: none;
     }
 
-    /* 右下の履歴（latest.png）＋矢印ライン：左端が最新→右へ流れる */
+    /* 右下の履歴（latest.png）＋矢印ライン：最初は非表示、抽選中は数字を隠す */
     .history-area {
       position: absolute;
       bottom: 2%;
       right: 1.5%;
       width: 49vw;
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: 10px;
       z-index: 10;
+    }
+    .history-area.visible {
+      display: flex;
+    }
+    .history-area.hide-numbers .recent-list {
+      visibility: hidden;
     }
     .recent-list {
       display: grid;
@@ -219,11 +222,11 @@
   </div>
 
   <div id="triviaArea" class="trivia-area">
-    <div id="triviaText" class="trivia-text"></div>
+    <div id="triviaText" class="trivia-text show">Spaceキーで抽選スタート！</div>
     <img id="triviaBadge" class="trivia-badge" alt="">
   </div>
 
-  <div class="history-area">
+  <div id="historyArea" class="history-area">
     <div id="recentList" class="recent-list"></div>
     <div class="history-arrow"></div>
   </div>
@@ -363,10 +366,14 @@
       if (drawnNumbers.length >= 75) return alert("すべての数字が出ました！");
       isDrawing = true;
       const numEl = document.getElementById("currentNumber");
-      const triviaArea = document.getElementById("triviaArea");
       const triviaEl = document.getElementById("triviaText");
+      const historyArea = document.getElementById("historyArea");
+
       triviaEl.classList.remove("show");
       numEl.classList.add("rolling");
+      if (drawnNumbers.length > 0) {
+        historyArea.classList.add("hide-numbers");
+      }
 
       const remaining = [];
       for (let i = 1; i <= 75; i++) if (!drawnNumbers.includes(i)) remaining.push(i);
@@ -381,13 +388,12 @@
           set(bingoRef, { drawn: nextDrawn, latest: selected });
           numEl.textContent = selected;
           numEl.classList.remove("rolling");
-          triviaArea.classList.add("visible");
           triviaEl.textContent = triviaData[selected] || `${selected}番が出ました！`;
           updateTriviaBadge(selected);
           triviaEl.classList.add("show");
           drawnNumbers = nextDrawn;
-          updateDisplay();
           isDrawing = false;
+          updateDisplay();
         }
       }, 60);
     };
@@ -405,24 +411,32 @@
       const latest = drawnNumbers.length ? drawnNumbers[drawnNumbers.length - 1] : null;
       numEl.textContent = latest ?? "--";
 
-      const triviaArea = document.getElementById("triviaArea");
       const triviaEl = document.getElementById("triviaText");
       if (latest !== null) {
-        triviaArea.classList.add("visible");
         triviaEl.textContent = triviaData[latest] || `${latest}番が出ました！`;
         updateTriviaBadge(latest);
         triviaEl.classList.add("show");
       } else {
-        triviaArea.classList.remove("visible");
-        triviaEl.classList.remove("show");
-        triviaEl.textContent = "";
+        triviaEl.textContent = "Spaceキーで抽選スタート！";
         document.getElementById("triviaBadge").style.display = "none";
+        triviaEl.classList.add("show");
       }
 
+      const historyArea = document.getElementById("historyArea");
       const shouldAnimate =
         lastAnimatedLength !== null &&
         drawnNumbers.length > lastAnimatedLength;
       lastAnimatedLength = drawnNumbers.length;
+
+      if (drawnNumbers.length === 0) {
+        historyArea.classList.remove("visible");
+        historyArea.classList.remove("hide-numbers");
+        document.getElementById("recentList").innerHTML = "";
+        return;
+      }
+
+      historyArea.classList.add("visible");
+      historyArea.classList.toggle("hide-numbers", isDrawing);
 
       const recentListEl = document.getElementById("recentList");
       recentListEl.innerHTML = "";
@@ -463,10 +477,6 @@
       if (!confirm("これまでの履歴をすべてリセットしますか？")) return;
       lastAnimatedLength = 0;
       set(bingoRef, { drawn: [], latest: null });
-      document.getElementById("triviaArea").classList.remove("visible");
-      document.getElementById("triviaText").classList.remove("show");
-      document.getElementById("triviaText").textContent = "";
-      document.getElementById("triviaBadge").style.display = "none";
     };
   </script>
 </body>
